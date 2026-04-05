@@ -174,10 +174,17 @@ export interface ErrorMessage {
   message: string;
 }
 
+/** Sent only to the joining connection to tell them their assigned player ID */
+export interface YouAreMessage {
+  type: "YOU_ARE";
+  playerId: PlayerId;
+}
+
 export type ServerMessage =
   | GameStateMessage
   | PlayerJoinedMessage
   | PlayerLeftMessage
   | SuperpowerActivatedMessage
   | GameOverMessage
-  | ErrorMessage;
+  | ErrorMessage
+  | YouAreMessage;

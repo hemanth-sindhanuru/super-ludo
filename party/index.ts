@@ -125,6 +125,7 @@ export default class LudoParty implements Party.Server {
       }
       this.connectionPlayerMap.set(conn.id, requestedPlayerId);
       this.state = addPlayer(this.state, { ...existing, connected: true });
+      this.sendTo(conn, { type: "YOU_ARE", playerId: requestedPlayerId });
       this.sendTo(conn, { type: "GAME_STATE", state: this.state });
       return;
     }
@@ -152,6 +153,8 @@ export default class LudoParty implements Party.Server {
     this.connectionPlayerMap.set(conn.id, player.id);
     this.state = addPlayer(this.state, player);
 
+    // Tell this connection who they are before broadcasting state
+    this.sendTo(conn, { type: "YOU_ARE", playerId: player.id });
     this.broadcast({ type: "PLAYER_JOINED", player });
     this.broadcastState();
   }

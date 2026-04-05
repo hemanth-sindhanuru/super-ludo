@@ -10,7 +10,7 @@ const PARTYKIT_HOST =
 
 export function usePartySocket(roomCode: string) {
   const socketRef = useRef<PartySocket | null>(null);
-  const { setGameState, setBlitzOptions } = useGameStore();
+  const { setGameState, setBlitzOptions, setMyPlayerId } = useGameStore();
 
   useEffect(() => {
     const socket = new PartySocket({
@@ -37,6 +37,10 @@ export function usePartySocket(roomCode: string) {
             setBlitzOptions(msg.blitzOptions);
           }
           break;
+        case "YOU_ARE":
+          setMyPlayerId(msg.playerId);
+          localStorage.setItem("playerId", msg.playerId);
+          break;
         case "ERROR":
           console.error("Server error:", msg.code, msg.message);
           break;
@@ -47,7 +51,7 @@ export function usePartySocket(roomCode: string) {
       socket.close();
       socketRef.current = null;
     };
-  }, [roomCode, setGameState, setBlitzOptions]);
+  }, [roomCode, setGameState, setBlitzOptions, setMyPlayerId]);
 
   const send = useCallback((msg: ClientMessage) => {
     socketRef.current?.send(JSON.stringify(msg));
