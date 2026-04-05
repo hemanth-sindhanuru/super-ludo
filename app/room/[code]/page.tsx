@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, use } from "react";
+import { use, useEffect, useState } from "react";
 import { useGameStore } from "@/store/gameStore";
 import { usePartySocket } from "@/hooks/usePartySocket";
 import WaitingRoom from "@/components/lobby/WaitingRoom";
@@ -12,24 +12,19 @@ interface Props {
 
 export default function RoomPage({ params }: Props) {
   const { code } = use(params);
-  const { send } = usePartySocket(code);
+
+  const [joinInfo] = useState(() => ({
+    roomCode: code,
+    nickname: typeof window !== "undefined"
+      ? (localStorage.getItem("nickname") ?? "Player")
+      : "Player",
+    playerId: typeof window !== "undefined"
+      ? (localStorage.getItem("playerId") ?? "")
+      : "",
+  }));
+
+  const { send } = usePartySocket(joinInfo);
   const { gameState } = useGameStore();
-  const joinedRef = useRef(false);
-
-  useEffect(() => {
-    if (joinedRef.current) return;
-    joinedRef.current = true;
-
-    const nickname = localStorage.getItem("nickname") ?? "Player";
-    const savedPlayerId = localStorage.getItem("playerId") ?? "";
-
-    send({
-      type: "JOIN_ROOM",
-      roomCode: code,
-      nickname,
-      playerId: savedPlayerId,
-    });
-  }, [code, send]);
 
   if (!gameState) {
     return (
