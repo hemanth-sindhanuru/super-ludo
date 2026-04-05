@@ -95,7 +95,20 @@ export function addPlayer(state: GameState, player: Player): GameState {
       ),
     };
   }
-  return { ...state, players: [...state.players, player] };
+
+  // Create the 4 pieces for this new player
+  const newPieces: Piece[] = Array.from({ length: 4 }, (_, i) => ({
+    id: `${player.id}-${i}`,
+    playerId: player.id,
+    cellIndex: IN_BASE,
+    finished: false,
+  }));
+
+  return {
+    ...state,
+    players: [...state.players, player],
+    pieces: [...state.pieces, ...newPieces],
+  };
 }
 
 export function markPlayerDisconnected(state: GameState, playerId: PlayerId): GameState {
